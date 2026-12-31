@@ -36,9 +36,10 @@ jobs:
           mkdir -p assets
           cp -R frontend/dist/assets/. assets/
           cp frontend/dist/index.html index.html
+          cp frontend/dist/favicon.svg favicon.svg
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add index.html assets
+          git add index.html favicon.svg assets
           if ! git diff --cached --quiet; then
             git commit -m "Build GitHub Pages site"
             git push
