@@ -38,10 +38,7 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: (user: User) 
     event.preventDefault();
     setError('');
     setMessage('');
-    if (mode === 'forgot') {
-      setError('Password reset is not connected: the backend does not currently provide a documented reset endpoint.');
-      return;
-    }
+    if (mode === 'forgot') return;
     if (mode === 'register' && form.password !== form.confirmPassword) {
       setError('Your passwords do not match.');
       return;
@@ -94,12 +91,39 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: (user: User) 
     <main className="auth-screen">
       <div className="auth-background" aria-hidden="true" />
       <section className="auth-panel">
-        <Brand />
+        <div className="auth-page-brand"><Brand /><span className="auth-brand-caption">A PLACE TO LEARN AND GROW</span></div>
         <div className="auth-heading">
-          <span className="eyebrow">A PLACE TO LEARN AND GROW</span>
-          <h1>{mode === 'login' ? 'Welcome home' : mode === 'register' ? 'Join our community' : 'Reset your password'}</h1>
-          <p>{mode === 'login' ? 'Sign in to continue your Mount Zion City journey.' : mode === 'register' ? 'Create an account to connect with the city.' : 'We’ll help you regain access to your account.'}</p>
+          <span className="eyebrow">{mode === 'forgot' ? 'ACCOUNT RECOVERY' : 'THE LAMB AND HIS 144,000'}</span>
+          <h1>{mode === 'login' ? 'Welcome back' : mode === 'register' ? 'Create your account' : 'Reset your password'}</h1>
+          <p>{mode === 'login' ? 'Sign in to continue your Mount Zion City journey.' : mode === 'register' ? 'Join the community and begin your learning journey.' : 'Enter your email and we’ll guide you through recovery.'}</p>
         </div>
+
+        {mode !== 'forgot' && (
+          <div className="auth-tabs" role="tablist" aria-label="Choose sign-in or sign-up">
+            <button
+              id="login-tab"
+              className={`auth-tab ${mode === 'login' ? 'selected' : ''}`}
+              type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
+              aria-controls="auth-form-panel"
+              onClick={() => { setMode('login'); setError(''); setMessage(''); }}
+            >
+              Sign in
+            </button>
+            <button
+              id="register-tab"
+              className={`auth-tab ${mode === 'register' ? 'selected' : ''}`}
+              type="button"
+              role="tab"
+              aria-selected={mode === 'register'}
+              aria-controls="auth-form-panel"
+              onClick={() => { setMode('register'); setError(''); setMessage(''); }}
+            >
+              Create account
+            </button>
+          </div>
+        )}
 
         {mode === 'register' && (
           <div className="profile-photo-field">
@@ -112,9 +136,9 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: (user: User) 
           </div>
         )}
 
-        <form className="form-stack" onSubmit={submit}>
+        <form id="auth-form-panel" className="form-stack" role={mode === 'forgot' ? undefined : 'tabpanel'} aria-labelledby={mode === 'forgot' ? undefined : mode === 'register' ? 'register-tab' : 'login-tab'} onSubmit={submit}>
           {mode === 'register' && <label>Full name<input autoComplete="name" required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Your full name" /></label>}
-          <label>Email address<input autoComplete="email" type="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="you@example.com" /></label>
+          {mode !== 'forgot' && <label>Email address<input autoComplete="email" type="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="you@example.com" /></label>}
           {mode !== 'forgot' && (
             <label>Password
               <span className="password-control">
@@ -135,28 +159,19 @@ export function AuthScreen({ onAuthenticated }: { onAuthenticated: (user: User) 
             </div>
             <label>Estate<select value={form.estate} onChange={(event) => setForm({ ...form, estate: event.target.value })}>{estateNames.map((estate) => <option key={estate}>{estate}</option>)}</select></label>
           </>}
-          {mode === 'login' && (
-            <div className="auth-options">
-              <label className="check-label"><input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />Remember me</label>
-              <button type="button" className="link-button" onClick={() => { setMode('forgot'); setError(''); }}>Forgot password?</button>
-            </div>
-          )}
+          {mode === 'login' && <label className="check-label remember-option"><input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />Remember me</label>}
           {mode === 'register' && <label className="check-label terms-check"><input type="checkbox" checked={terms} onChange={(event) => setTerms(event.target.checked)} />I agree to the terms and privacy policy.</label>}
           {error && <p className="form-message error-message" role="alert">{error}</p>}
           {message && <p className="form-message success-message" role="status">{message}</p>}
-          {mode === 'forgot' && <div className="notice-card"><LockKeyhole size={20} /><span>Password recovery needs a backend reset endpoint. Ask the Mount Zion City team to help reset your account for now.</span></div>}
-          <button className="primary-button" disabled={busy || mode === 'forgot'} type="submit">
+          {mode === 'forgot' && <div className="notice-card"><LockKeyhole size={20} /><span>Password reset isn’t available yet because the backend does not provide a reset endpoint. Contact the Mount Zion City team for help.</span></div>}
+          {mode !== 'forgot' && <button className="primary-button" disabled={busy} type="submit">
             {busy ? <span className="button-spinner" /> : null}
-            {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create account' : 'Reset password'}
+            {busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
             {!busy && <ArrowRight size={18} />}
-          </button>
+          </button>}
         </form>
-        <div className="auth-switch">
-          {mode === 'forgot' ? <button className="link-button" onClick={() => setMode('login')}><ArrowLeft size={15} /> Back to sign in</button> : <>
-            <span>{mode === 'login' ? 'New to Mount Zion City?' : 'Already have an account?'}</span>
-            <button className="link-button" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button>
-          </>}
-        </div>
+        {mode === 'login' && <button type="button" className="forgot-link" onClick={() => { setMode('forgot'); setError(''); setMessage(''); }}>Forgot password?</button>}
+        {mode === 'forgot' && <button type="button" className="link-button auth-back-link" onClick={() => { setMode('login'); setError(''); }}><ArrowLeft size={15} /> Back to sign in</button>}
         <p className="auth-privacy"><LockKeyhole size={13} /> Your password is sent securely to the backend and is never saved on this device.</p>
       </section>
     </main>
